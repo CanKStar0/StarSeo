@@ -67,7 +67,7 @@ async function readThrough<T>(input: {
     await DataRefreshClaimRepository.finish(key, token, 0);
     return { ...result, stale: false, refreshError: null };
   } catch (error) {
-    await DataRefreshClaimRepository.finish(key, token, 5 * 60_000);
+    await DataRefreshClaimRepository.finish(key, token, 5_000);
     if (!cached) throw error;
     return {
       ...cached,

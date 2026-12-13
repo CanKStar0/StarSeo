@@ -238,3 +238,37 @@ export async function readMergedSerps(
     }),
   );
 }
+
+export async function readGoogleJobs(
+  _billing: unknown,
+  input: {
+    query: {
+      keyword: string;
+      locationCode: number;
+      languageCode: string;
+      employmentType?: string[];
+      locationName?: string;
+      radiusKm?: number;
+      depth?: number;
+    };
+    receiptKey: string;
+  },
+): Promise<
+  | { status: "completed"; items: import("@/server/lib/dataforseo").GoogleJobsItem[] }
+  | { status: "processing" }
+  | { status: "failed"; error: unknown }
+> {
+  try {
+    const { fetchGoogleJobs } = await import("@/server/lib/dataforseo/serp");
+    const items = await fetchGoogleJobs({
+      keyword: input.query.keyword,
+      locationCode: input.query.locationCode,
+      languageCode: input.query.languageCode,
+      depth: input.query.depth,
+      employmentType: input.query.employmentType,
+    });
+    return { status: "completed", items };
+  } catch (error) {
+    return { status: "failed", error };
+  }
+}

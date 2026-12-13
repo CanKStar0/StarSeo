@@ -562,3 +562,63 @@ export async function fetchLocalSerpTaskResult(
   }
   return { status: "completed", items: task.result?.[0]?.items ?? [] };
 }
+
+export const GOOGLE_JOBS_MAX_DEPTH = 100;
+
+export interface GoogleJobsItem {
+  type?: string;
+  rank_group?: number;
+  rank_absolute?: number;
+  position?: string;
+  xpath?: string;
+  job_id?: string;
+  title?: string;
+  employer_name?: string;
+  employer_url?: string;
+  employer_image_url?: string;
+  location?: string;
+  source_name?: string;
+  source_url?: string;
+  salary?: string;
+  contract_type?: string;
+  timestamp?: string;
+  time_ago?: string;
+  rectangle?: unknown;
+}
+
+export async function fetchGoogleJobs(params: {
+  keyword: string;
+  locationCode: number;
+  languageCode: string;
+  depth?: number;
+  employmentType?: string[];
+}): Promise<GoogleJobsItem[]> {
+  const depth = Math.min(
+    Math.max(1, params.depth ?? 10),
+    GOOGLE_JOBS_MAX_DEPTH,
+  );
+  const body: Record<string, unknown> = {
+    keyword: params.keyword,
+    location_code: params.locationCode,
+    language_code: params.languageCode,
+    depth,
+  };
+  if (params.employmentType?.length) {
+    body.employment_type = params.employmentType;
+  }
+  const response = await dataforseoPost<DataforseoItemsTask<GoogleJobsItem>>(
+    "/v3/serp/google/jobs/live/advanced",
+    [body],
+  );
+  const task = response?.tasks?.[0];
+  if (!response || response.status_code !== 20000 || !task) {
+    throw failedResponseError(response, "DataForSEO Google Jobs request failed");
+  }
+  if (task.status_code !== 20000) {
+    if (isNoResultsTask(task)) return [];
+    throw new Error(
+      task.status_message || `DataForSEO task failed (${task.status_code})`,
+    );
+  }
+  return task.result?.[0]?.items ?? [];
+}

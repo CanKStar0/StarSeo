@@ -75,3 +75,5 @@ export type {
   DomainPageSummaryItem,
   BacklinksHistoryItem,
 } from "@/server/lib/dataforseo/backlinks";
+
+export type { GoogleJobsItem } from "./serp";
