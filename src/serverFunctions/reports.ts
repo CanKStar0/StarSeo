@@ -2,10 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { omit } from "remeda";
 import { z } from "zod";
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
+import { ClientReportGeneratorService } from "@/server/features/reports/services/ClientReportGeneratorService";
 import { ReportService } from "@/server/features/reports/services/ReportService";
 import { ReportTemplateService } from "@/server/features/reports/services/ReportTemplateService";
 import { requireProjectContext } from "@/serverFunctions/middleware";
 import {
+  generateClientReportSchema,
   REPORT_APP_LIST_LIMIT,
   REPORT_DEFAULT_LIST_LIMIT,
   type ReportMetadata,
@@ -133,4 +135,18 @@ export const deleteReport = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await ReportService.deleteReport(context.projectId, data.reportId);
     return { reportId: data.reportId };
+  });
+
+export const generateClientReport = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(generateClientReportSchema)
+  .handler(async ({ data, context }) => {
+    return ClientReportGeneratorService.generateAndSave({
+      projectId: context.projectId,
+      organizationId: context.organizationId,
+      userId: context.userId,
+      projectName: context.project.name,
+      domain: context.project.domain ?? context.project.name,
+      options: data,
+    });
   });

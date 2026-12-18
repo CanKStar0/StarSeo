@@ -48,6 +48,10 @@ import { pinRankTrackingKeywordsTool } from "@/server/mcp/tools/pin-rank-trackin
 import { runRankTrackerTool } from "@/server/mcp/tools/run-rank-tracker";
 import { searchSerpLocationsTool } from "@/server/mcp/tools/search-serp-locations";
 import { searchGoogleJobsTool } from "@/server/mcp/tools/search-google-jobs";
+import {
+  getBacklinkGapTool,
+  getKeywordGapTool,
+} from "@/server/mcp/tools/competitor-gap-tools";
 import { getSerpResultsTool } from "@/server/mcp/tools/get-serp-results";
 import {
   getGoogleAnalyticsAudienceBreakdownTool,
@@ -277,6 +281,8 @@ export function registerOpenSeoTools(
   register(getSerpResultsTool);
   register(searchSerpLocationsTool);
   register(searchGoogleJobsTool);
+  register(getKeywordGapTool);
+  register(getBacklinkGapTool);
   register(getAiVisibilityTrackerTool);
   register(explorePromptTool);
   register(generateAiVisibilityPromptsTool);

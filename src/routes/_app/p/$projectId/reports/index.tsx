@@ -3,6 +3,8 @@ import { PageHeader } from "@/client/components/PageHeader";
 import { Button } from "@/client/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import { GenerateClientReportModal } from "@/client/features/reports/GenerateClientReportModal";
 import { ReportsList } from "@/client/features/reports/ReportsList";
 import {
   DeleteReportModal,
@@ -24,6 +26,7 @@ function ReportsPage() {
   const [pendingDelete, setPendingDelete] = useState<ReportListItem | null>(
     null,
   );
+  const [showGenerate, setShowGenerate] = useState(false);
 
   const reportsQuery = useQuery({
     queryKey: reportsQueryKey(projectId),
@@ -45,18 +48,24 @@ function ReportsPage() {
           title="Reports"
           description="HTML reports your agents saved to this project."
           actions={
-            <Button
-              variant="ghost"
-              nativeButton={false}
-              render={
-                <Link
-                  to="/p/$projectId/reports/templates"
-                  params={{ projectId }}
-                />
-              }
-            >
-              Templates
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button onClick={() => setShowGenerate(true)}>
+                <Sparkles data-icon="inline-start" />
+                Generate Client Report
+              </Button>
+              <Button
+                variant="ghost"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/p/$projectId/reports/templates"
+                    params={{ projectId }}
+                  />
+                }
+              >
+                Templates
+              </Button>
+            </div>
           }
         />
 
@@ -70,6 +79,12 @@ function ReportsPage() {
           )}
         </QueryState>
       </div>
+
+      <GenerateClientReportModal
+        projectId={projectId}
+        open={showGenerate}
+        onOpenChange={setShowGenerate}
+      />
 
       {pendingDelete ? (
         <DeleteReportModal

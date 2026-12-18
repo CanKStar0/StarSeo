@@ -31,6 +31,7 @@ import {
   type LighthouseStrategy,
 } from "@/server/lib/audit/types";
 import { normalizeAndValidateStartUrl } from "@/server/lib/audit/url-policy";
+import { normalizeAuditPathPrefix } from "@/shared/audit-scope";
 import { reconcileRunningAudit } from "@/server/features/audit/services/auditReconciler";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import { startWorkflow } from "@/server/lib/startWorkflow";
@@ -53,6 +54,7 @@ async function startAudit(input: {
   lighthouseStrategy?: LighthouseStrategy;
   limitTier: AuditLimitTier;
   renderJavaScript?: boolean;
+  scopePath?: string;
 }) {
   const renderJavaScript = input.renderJavaScript ?? false;
   if (renderJavaScript && !(await isAuditRenderingAllowed())) {
@@ -89,6 +91,7 @@ async function startAudit(input: {
     lighthouseStrategy,
     renderJavaScript,
     crawlerCredentialId: credential?.id,
+    scopePath: normalizeAuditPathPrefix(input.scopePath) ?? undefined,
   };
 
   await AuditRepository.createAudit({

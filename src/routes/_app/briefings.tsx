@@ -306,6 +306,7 @@ function WeeklyBriefingsPage() {
                             <Button
                               size="sm"
                               variant="ghost"
+                              nativeButton={false}
                               render={
                                 <Link
                                   to="/p/$projectId"

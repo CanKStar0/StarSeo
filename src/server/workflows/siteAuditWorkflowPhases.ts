@@ -14,6 +14,7 @@ import {
   normalizeUrl,
 } from "@/server/lib/audit/url-utils";
 import { isCrawlableUrl } from "@/server/lib/audit/url-policy";
+import { isUrlInAuditScope } from "@/shared/audit-scope";
 import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
 import { getAuditScratchpad } from "@/server/features/audit/AuditScratchpad";
 import { AuditProgressKV } from "@/server/lib/audit/progress-kv";
@@ -73,6 +74,7 @@ export async function runAuditPhases(
   } = params;
   const origin = getOrigin(startUrl);
   const maxPages = config.maxPages;
+  const scopePath = config.scopePath ?? null;
 
   const discovery = await runDiscoveryPhase(step, {
     auditId,
@@ -81,6 +83,7 @@ export async function runAuditPhases(
     startUrl,
     maxPages,
     access,
+    scopePath,
   });
   // Parsed outside the step from checkpointed text, so replays see the exact
   // robots rules the original run used (a live re-fetch could differ and
@@ -94,6 +97,7 @@ export async function runAuditPhases(
     seededCount: discovery.seededCount,
     renderJavaScript: config.renderJavaScript,
     sitePlatform: config.sitePlatform,
+    scopePath,
   });
   await runLighthousePhase(step, {
     auditId,
@@ -124,10 +128,18 @@ async function runDiscoveryPhase(
     startUrl: string;
     maxPages: number;
     access?: CrawlerAccess | null;
+    scopePath?: string | null;
   },
 ) {
-  const { auditId, workflowInstanceId, origin, startUrl, maxPages, access } =
-    input;
+  const {
+    auditId,
+    workflowInstanceId,
+    origin,
+    startUrl,
+    maxPages,
+    access,
+    scopePath,
+  } = input;
   // "-v2": the checkpoint shape changed (seeds now live in the scratchpad DO
   // instead of the step return). A pre-refactor instance replayed under this
   // code must re-run discovery — resuming from the old cached {sitemapUrls}
@@ -160,6 +172,7 @@ async function runDiscoveryPhase(
       if (!normalized || seen.has(normalized)) continue;
       seen.add(normalized);
       if (!isSameOrigin(normalized, origin)) continue;
+      if (!isUrlInAuditScope(normalized, scopePath)) continue;
       if (!isCrawlableUrl(normalized)) continue;
       if (!isAuditablePageUrl(normalized)) continue;
       if (!robots.isAllowed(normalized)) continue;

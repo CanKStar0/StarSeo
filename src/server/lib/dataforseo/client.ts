@@ -22,6 +22,7 @@ import {
   postMyBusinessUpdatesTask,
 } from "@/server/lib/dataforseo/business";
 import {
+  fetchBacklinksDomainIntersection,
   fetchBacklinksHistory,
   fetchBacklinksRows,
   fetchBacklinksSummary,
@@ -29,6 +30,7 @@ import {
   fetchReferringDomains,
 } from "@/server/lib/dataforseo/backlinks";
 import {
+  fetchDomainIntersection,
   fetchDomainRankOverview,
   fetchKeywordIdeas,
   fetchKeywordOverview,
@@ -43,6 +45,7 @@ import {
   fetchAdsSearchVolume,
 } from "@/server/lib/dataforseo/google-ads";
 import {
+  fetchGoogleJobs,
   fetchLocalSerp,
   postLocalSerpTasks,
   postSerpReadTasks,
@@ -162,6 +165,12 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         dataforseoPricing.backlinks.history,
         "backlinks",
       ),
+      domainIntersection: meter(
+        customer,
+        fetchBacklinksDomainIntersection,
+        dataforseoPricing.backlinks.domainIntersection,
+        "backlinks",
+      ),
     },
     keywords: {
       related: meter(
@@ -215,6 +224,12 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         dataforseoPricing.domain.relevantPages,
         "domain_overview",
       ),
+      domainIntersection: meter(
+        customer,
+        fetchDomainIntersection,
+        dataforseoPricing.domain.domainIntersection,
+        "domain_overview",
+      ),
     },
     serp: {
       // Posts each query's reads; one credit hold covers the batch, and each
@@ -263,6 +278,12 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         postLocalSerpTasks,
         dataforseoPricing.serp.localTaskPost,
         "local_seo",
+      ),
+      googleJobs: meter(
+        customer,
+        fetchGoogleJobs,
+        dataforseoPricing.serp.googleJobs,
+        "keyword_research",
       ),
     },
     labs: {

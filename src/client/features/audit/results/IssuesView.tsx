@@ -1,16 +1,22 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Code2, Copy } from "lucide-react";
 import { sort } from "remeda";
+import { toast } from "sonner";
 import {
   getIssueDescriptor,
   ISSUE_SEVERITY_ORDER,
   type IssueSeverity,
 } from "@/shared/audit-issues";
 import type { AuditResultsData } from "@/client/features/audit/results/types";
+import {
+  generateAuditFixSnippets,
+  type FixSnippet,
+} from "@/client/features/audit/results/auditFixGenerator";
 import { SeverityBadge } from "@/client/features/audit/shared";
 import { EmptyState } from "@/client/components/EmptyState";
 import { QueryState } from "@/client/components/QueryState";
+import { Button } from "@/client/components/ui/button";
 import { Skeleton } from "@/client/components/ui/skeleton";
 import { getAuditIssues } from "@/serverFunctions/audit";
 
@@ -237,33 +243,139 @@ function AffectedUrlList({
         }
         errorFallback="Could not load the affected URLs"
       >
-        {(issues) => (
-          <>
-            {issues.map((issue) => (
-              <div
-                key={issue.id}
-                className="px-3 py-1.5 text-sm flex flex-col gap-0.5 border-b border-border last:border-b-0"
-              >
-                <a
-                  className="text-foreground/80 truncate hover:underline"
-                  href={issue.pageUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={issue.pageUrl}
+        {(issues) => {
+          const first = issues[0];
+          const firstDetails = first?.detailsJson
+            ? parseDetailsObject(first.detailsJson)
+            : null;
+          const snippets = first
+            ? generateAuditFixSnippets(
+                group.issueType,
+                first.pageUrl,
+                firstDetails,
+              )
+            : null;
+          return (
+            <>
+              {snippets && snippets.length > 0 && first ? (
+                <QuickCodeFixPanel
+                  sampleUrl={first.pageUrl}
+                  snippets={snippets}
+                />
+              ) : null}
+              {issues.map((issue) => (
+                <div
+                  key={issue.id}
+                  className="px-3 py-1.5 text-sm flex flex-col gap-0.5 border-b border-border last:border-b-0"
                 >
-                  {issue.pageUrl}
-                </a>
-                <IssueDetails detailsJson={issue.detailsJson} />
-              </div>
-            ))}
-            {remaining > 0 && (
-              <div className="px-3 py-2 text-xs text-muted-foreground">
-                …and {remaining} more — export the issues CSV for the full list.
-              </div>
-            )}
-          </>
-        )}
+                  <a
+                    className="text-foreground/80 truncate hover:underline"
+                    href={issue.pageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={issue.pageUrl}
+                  >
+                    {issue.pageUrl}
+                  </a>
+                  <IssueDetails detailsJson={issue.detailsJson} />
+                </div>
+              ))}
+              {remaining > 0 && (
+                <div className="px-3 py-2 text-xs text-muted-foreground">
+                  …and {remaining} more — export the issues CSV for the full
+                  list.
+                </div>
+              )}
+            </>
+          );
+        }}
       </QueryState>
+    </div>
+  );
+}
+
+function parseDetailsObject(
+  detailsJson: string,
+): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(detailsJson);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      !Array.isArray(parsed)
+    ) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function QuickCodeFixPanel({
+  sampleUrl,
+  snippets,
+}: {
+  sampleUrl: string;
+  snippets: FixSnippet[];
+}) {
+  const [activeId, setActiveId] = useState(snippets[0].id);
+  const [copied, setCopied] = useState(false);
+  const active = snippets.find((s) => s.id === activeId) ?? snippets[0];
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(active.code);
+      setCopied(true);
+      toast.success("Copied code fix");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error("Could not copy to clipboard");
+    }
+  };
+
+  return (
+    <div className="border-b border-border bg-muted/40 p-3 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+          <Code2 className="size-3.5 text-primary" />
+          <span>Quick Code Fix</span>
+          <span className="max-w-[260px] truncate text-muted-foreground font-normal">
+            ({sampleUrl})
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          {snippets.map((snippet) => (
+            <Button
+              key={snippet.id}
+              type="button"
+              size="sm"
+              variant={snippet.id === active.id ? "default" : "outline"}
+              className="h-6 px-2 text-xs"
+              onClick={() => setActiveId(snippet.id)}
+            >
+              {snippet.label}
+            </Button>
+          ))}
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="h-6 px-2 text-xs"
+            onClick={() => void handleCopy()}
+          >
+            {copied ? (
+              <Check className="size-3 mr-1" />
+            ) : (
+              <Copy className="size-3 mr-1" />
+            )}
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        </div>
+      </div>
+      <pre className="overflow-x-auto rounded-md border border-border bg-background p-2.5 text-xs leading-relaxed">
+        <code>{active.code}</code>
+      </pre>
     </div>
   );
 }

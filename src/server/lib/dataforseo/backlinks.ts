@@ -342,6 +342,86 @@ export async function fetchBacklinksHistory(input: BacklinksTimeseriesRequest) {
   };
 }
 
+export const backlinkIntersectionTargetEntrySchema = z
+  .object({
+    type: z.string().optional(),
+    target: z.string().nullable().optional(),
+    rank: z.number().nullable().optional(),
+    backlinks: z.number().nullable().optional(),
+    first_seen: z.string().nullable().optional(),
+    broken_backlinks: z.number().nullable().optional(),
+    referring_domains: z.number().nullable().optional(),
+    referring_pages: z.number().nullable().optional(),
+    backlinks_spam_score: z.number().nullable().optional(),
+    dofollow: z.boolean().nullable().optional(),
+  })
+  .passthrough();
+
+export const backlinkIntersectionItemSchema = z
+  .object({
+    domain_intersection: z
+      .record(z.string(), backlinkIntersectionTargetEntrySchema.nullable())
+      .nullable()
+      .optional(),
+    summary: z
+      .object({
+        intersections_count: z.number().nullable().optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+  })
+  .passthrough();
+
+export type BacklinkIntersectionItem = z.infer<
+  typeof backlinkIntersectionItemSchema
+>;
+
+export async function fetchBacklinksDomainIntersection(input: {
+  targets: Record<string, string>;
+  excludeTargets?: string[];
+  limit?: number;
+  offset?: number;
+  excludeInternalBacklinks?: boolean;
+  includeIndirectLinks?: boolean;
+}): Promise<
+  DataforseoApiResponse<{
+    items: BacklinkIntersectionItem[];
+    totalCount: number | null;
+  }>
+> {
+  const response = await dataforseoPost(
+    "/v3/backlinks/domain_intersection/live",
+    [
+      {
+        targets: input.targets,
+        exclude_targets: input.excludeTargets,
+        limit: input.limit ?? 100,
+        offset: input.offset ?? 0,
+        exclude_internal_backlinks: input.excludeInternalBacklinks ?? true,
+        include_indirect_links: input.includeIndirectLinks ?? true,
+        rank_scale: "one_hundred",
+      },
+    ],
+    { classify: classifyBacklinksError },
+  );
+  const task = assertOk(
+    response,
+    assertOptions("/v3/backlinks/domain_intersection/live"),
+  );
+  return {
+    data: {
+      items: parseTaskItems(
+        "backlinks-domain-intersection-live",
+        task,
+        backlinkIntersectionItemSchema,
+      ),
+      totalCount: parseTaskTotalCount(task),
+    },
+    billing: buildTaskBilling(task),
+  };
+}
+
 export type BacklinksSummaryItem = z.infer<typeof backlinksSummaryItemSchema>;
 export type BacklinksItem = z.infer<typeof backlinksItemSchema>;
 export type ReferringDomainItem = z.infer<typeof referringDomainItemSchema>;

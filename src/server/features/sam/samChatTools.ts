@@ -34,6 +34,10 @@ import { pinRankTrackingKeywordsTool } from "@/server/mcp/tools/pin-rank-trackin
 import { runRankTrackerTool } from "@/server/mcp/tools/run-rank-tracker";
 import { searchSerpLocationsTool } from "@/server/mcp/tools/search-serp-locations";
 import { searchGoogleJobsTool } from "@/server/mcp/tools/search-google-jobs";
+import {
+  getBacklinkGapTool,
+  getKeywordGapTool,
+} from "@/server/mcp/tools/competitor-gap-tools";
 import { getSerpResultsTool } from "@/server/mcp/tools/get-serp-results";
 import {
   getAuditIssuesTool,
@@ -396,6 +400,8 @@ export function buildSamMcpTools(
     get_serp_results: adaptTool(getSerpResultsTool),
     search_serp_locations: adaptTool(searchSerpLocationsTool),
     search_google_jobs: adaptTool(searchGoogleJobsTool),
+    get_keyword_gap: adaptTool(getKeywordGapTool),
+    get_backlink_gap: adaptTool(getBacklinkGapTool),
     get_ai_visibility_tracker: adaptTool(getAiVisibilityTrackerTool),
     generate_ai_visibility_prompts: adaptTool(generateAiVisibilityPromptsTool),
     research_ai_visibility_prompts: adaptTool(researchAiVisibilityPromptsTool),

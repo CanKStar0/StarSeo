@@ -7,6 +7,7 @@ import {
 } from "@/server/lib/dataforseo/business";
 import {
   BACKLINKS_DEFAULT_LIMIT,
+  fetchBacklinksDomainIntersection,
   fetchBacklinksHistory,
   fetchBacklinksRows,
   fetchBacklinksSummary,
@@ -14,6 +15,7 @@ import {
   fetchReferringDomains,
 } from "@/server/lib/dataforseo/backlinks";
 import {
+  fetchDomainIntersection,
   fetchDomainRankOverview,
   fetchKeywordIdeas,
   fetchKeywordOverview,
@@ -29,6 +31,7 @@ import {
 } from "@/server/lib/dataforseo/google-ads";
 import {
   clampSerpDepth,
+  fetchGoogleJobs,
   fetchLocalSerp,
   postLocalSerpTasks,
   postRankCheckTasks,
@@ -227,6 +230,9 @@ export const dataforseoPricing = {
     history: priced(fetchBacklinksHistory, (input) =>
       backlinksUsd(daysInclusive(input.dateFrom, input.dateTo)),
     ),
+    domainIntersection: priced(fetchBacklinksDomainIntersection, (input) =>
+      backlinksUsd(input.limit ?? 100),
+    ),
   },
   keywords: {
     related: priced(fetchRelatedKeywords, (input) =>
@@ -250,6 +256,9 @@ export const dataforseoPricing = {
       labsUsd(input.limit),
     ),
     relevantPages: priced(fetchRelevantPages, (input) => labsUsd(input.limit)),
+    domainIntersection: priced(fetchDomainIntersection, (input) =>
+      labsUsd(input.limit),
+    ),
   },
   serp: {
     // High priority (priority 2) doubles the standard-queue rate.
@@ -277,6 +286,9 @@ export const dataforseoPricing = {
     localTaskPost: priced(
       postLocalSerpTasks,
       (input) => input.locationCoordinates.length * LOCAL_SERP_TASK_USD,
+    ),
+    googleJobs: priced(fetchGoogleJobs, (input) =>
+      serpUsd(Math.max(10, input.depth ?? 10), input.keyword),
     ),
   },
   labs: {

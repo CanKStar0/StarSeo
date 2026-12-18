@@ -6,6 +6,7 @@ import {
   ChartLine,
   ClipboardCheck,
   FileText,
+  GitCompareArrows,
   Globe,
   LayoutDashboard,
   Link2,
@@ -60,6 +61,11 @@ const projectNavItems = [
     to: "/p/$projectId/backlinks" as const,
     label: "Backlinks",
     icon: Link2,
+  },
+  {
+    to: "/p/$projectId/gap" as const,
+    label: "Competitor Gap",
+    icon: GitCompareArrows,
   },
   {
     to: "/p/$projectId/audit" as const,
@@ -143,6 +149,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/keywords"),
         byPath("/p/$projectId/domain"),
         byPath("/p/$projectId/backlinks"),
+        byPath("/p/$projectId/gap"),
       ],
     },
     {

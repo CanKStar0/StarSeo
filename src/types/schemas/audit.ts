@@ -20,6 +20,7 @@ export const startAuditSchema = z.object({
     .optional()
     .default(DEFAULT_AUDIT_PAGES),
   lighthouseStrategy: z.enum(["auto", "none"]).optional().default("auto"),
+  scopePath: z.string().trim().max(256).optional(),
 });
 
 export const getAuditStatusSchema = z.object({

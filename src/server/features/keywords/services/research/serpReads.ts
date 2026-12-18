@@ -240,7 +240,7 @@ export async function readMergedSerps(
 }
 
 export async function readGoogleJobs(
-  _billing: unknown,
+  billing: BillingCustomerContext,
   input: {
     query: {
       keyword: string;
@@ -254,19 +254,35 @@ export async function readGoogleJobs(
     receiptKey: string;
   },
 ): Promise<
-  | { status: "completed"; items: import("@/server/lib/dataforseo").GoogleJobsItem[] }
+  | {
+      status: "completed";
+      items: import("@/server/lib/dataforseo").GoogleJobsItem[];
+    }
   | { status: "processing" }
   | { status: "failed"; error: unknown }
 > {
   try {
-    const { fetchGoogleJobs } = await import("@/server/lib/dataforseo/serp");
-    const items = await fetchGoogleJobs({
+    const cached = await getCached(input.receiptKey);
+    if (Array.isArray(cached)) {
+      return {
+        status: "completed",
+        items: cached as import("@/server/lib/dataforseo").GoogleJobsItem[],
+      };
+    }
+    const items = await createDataforseoClient(billing).serp.googleJobs({
       keyword: input.query.keyword,
       locationCode: input.query.locationCode,
       languageCode: input.query.languageCode,
       depth: input.query.depth,
       employmentType: input.query.employmentType,
+      locationName: input.query.locationName,
+      radiusKm: input.query.radiusKm,
     });
+    await setCached(input.receiptKey, items, READ_RECEIPT_TTL_SECONDS).catch(
+      (error) => {
+        console.error("google-jobs.cache-write failed:", error);
+      },
+    );
     return { status: "completed", items };
   } catch (error) {
     return { status: "failed", error };

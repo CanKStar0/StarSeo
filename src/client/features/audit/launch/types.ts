@@ -21,6 +21,7 @@ export function clampMaxPagesInput(input: string, maxPagesLimit: number) {
 
 export type LaunchFormValues = {
   url: string;
+  scopePath: string;
   maxPagesInput: string;
   runLighthouse: boolean;
   renderJavaScript: boolean;
@@ -28,6 +29,7 @@ export type LaunchFormValues = {
 
 export const DEFAULT_LAUNCH_FORM_VALUES: LaunchFormValues = {
   url: "",
+  scopePath: "",
   maxPagesInput: String(DEFAULT_AUDIT_PAGES),
   runLighthouse: false,
   renderJavaScript: false,

@@ -97,6 +97,7 @@ export function useLaunchController({
         const result = await startMutation.mutateAsync({
           projectId,
           startUrl: value.url,
+          scopePath: value.scopePath.trim() || undefined,
           maxPages: effectiveMaxPages,
           lighthouseStrategy: value.runLighthouse ? "auto" : "none",
           renderJavaScript: value.renderJavaScript,
@@ -157,6 +158,7 @@ function useLaunchMutations({ projectId }: { projectId: string }) {
     mutationFn: (data: {
       projectId: string;
       startUrl: string;
+      scopePath?: string;
       maxPages: number;
       lighthouseStrategy: "auto" | "none";
       renderJavaScript: boolean;

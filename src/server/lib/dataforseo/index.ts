@@ -55,7 +55,10 @@ export type {
   LabsKeywordDataItem,
   DomainRankedKeywordItem,
   RelevantPagesItem,
+  DomainIntersectionItem,
 } from "@/server/lib/dataforseo/labs";
+
+export type { BacklinkIntersectionItem } from "@/server/lib/dataforseo/backlinks";
 
 export type { AdsKeywordIdeaItem } from "@/server/lib/dataforseo/google-ads";
 

@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Download,
   ExternalLink,
   FileDown,
   Globe,
@@ -11,6 +12,7 @@ import {
   MoreHorizontal,
   Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { z } from "zod";
 import { BackLink, PageHeader } from "@/client/components/PageHeader";
 import { QueryError } from "@/client/components/QueryState";
@@ -149,6 +151,28 @@ function ReportDetailPage() {
     window.open(`/r/${report.id}?print=1`, "_blank", "noopener");
   };
 
+  const downloadHtml = async () => {
+    try {
+      const response = await fetch(`/r/${report.id}`);
+      if (!response.ok) throw new Error("Failed to fetch report HTML");
+      const html = await response.text();
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName =
+        report.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || `report-${report.id}`;
+      a.href = url;
+      a.download = `${safeName}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Failed to download HTML report");
+    }
+  };
+
   if (full) {
     return (
       <FullScreenReport
@@ -226,14 +250,16 @@ function ReportDetailPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
                 {canShare ? (
-                  <>
-                    <DropdownMenuItem onClick={exportPdf}>
-                      <FileDown />
-                      Export
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
+                  <DropdownMenuItem onClick={exportPdf}>
+                    <FileDown />
+                    Export PDF
+                  </DropdownMenuItem>
                 ) : null}
+                <DropdownMenuItem onClick={() => void downloadHtml()}>
+                  <Download />
+                  Download HTML
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => setShowDelete(true)}

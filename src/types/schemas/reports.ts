@@ -68,3 +68,56 @@ export type ReportMetadata = {
   createdAt: string;
   updatedAt: string;
 };
+
+import { z } from "zod";
+
+export const reportLanguageSchema = z.enum(["tr", "en"]);
+export type ReportLanguage = z.infer<typeof reportLanguageSchema>;
+
+const optionalHttpsUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .transform((v) => (v && v.length > 0 ? v : undefined))
+  .refine(
+    (v) => {
+      if (!v) return true;
+      try {
+        return new URL(v).protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "Logo URL must start with https://" },
+  );
+
+export const generateClientReportSchema = z.object({
+  projectId: z.string().min(1),
+  language: reportLanguageSchema.default("tr"),
+  clientName: z.string().trim().max(120).optional(),
+  brandName: z.string().trim().min(1).max(80).default("StarSeo"),
+  brandLogoUrl: optionalHttpsUrlSchema,
+  contactLine: z.string().trim().max(180).optional(),
+  accentColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Accent color must be a hex color like #2563eb")
+    .default("#2563eb"),
+  includeSections: z
+    .object({
+      audit: z.boolean().default(true),
+      rankTracking: z.boolean().default(true),
+      aiVisibility: z.boolean().default(true),
+      gsc: z.boolean().default(true),
+    })
+    .default({
+      audit: true,
+      rankTracking: true,
+      aiVisibility: true,
+      gsc: true,
+    }),
+});
+
+export type GenerateClientReportInput = z.infer<
+  typeof generateClientReportSchema
+>;

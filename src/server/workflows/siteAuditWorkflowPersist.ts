@@ -2,6 +2,7 @@ import type { RobotsResult } from "@/server/lib/audit/discovery";
 import type { AuditConfig, CrawledPageResult } from "@/server/lib/audit/types";
 import { isAuditablePageUrl, isSameOrigin } from "@/server/lib/audit/url-utils";
 import { isCrawlableUrl } from "@/server/lib/audit/url-policy";
+import { isUrlInAuditScope } from "@/shared/audit-scope";
 import { deterministicAuditRowId } from "@/server/lib/audit/ids";
 import { runPageReporters } from "@/server/lib/audit/issues/page-reporters";
 import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
@@ -33,9 +34,11 @@ function shouldQueueCrawlLink(
   origin: string,
   robots: RobotsResult,
   sitePlatform: AuditConfig["sitePlatform"],
+  scopePath?: string | null,
 ): boolean {
   return (
     isSameOrigin(link, origin) &&
+    isUrlInAuditScope(link, scopePath) &&
     isCrawlableUrl(link) &&
     isAuditablePageUrl(link, sitePlatform) &&
     robots.isAllowed(link)
@@ -52,6 +55,7 @@ export async function persistCrawledPages(input: {
   origin: string;
   robots: RobotsResult;
   sitePlatform: AuditConfig["sitePlatform"];
+  scopePath?: string | null;
   scratchpad: ReturnType<typeof getAuditScratchpad>;
   pages: CrawledPageResult[];
   depthByUrl: Map<string, number | null>;
@@ -62,6 +66,7 @@ export async function persistCrawledPages(input: {
     origin,
     robots,
     sitePlatform,
+    scopePath,
     scratchpad,
     pages,
     depthByUrl,
@@ -89,7 +94,13 @@ export async function persistCrawledPages(input: {
       if (
         discovered.size < MAX_DISCOVERED_PER_BATCH &&
         !discovered.has(link.targetUrl) &&
-        shouldQueueCrawlLink(link.targetUrl, origin, robots, sitePlatform)
+        shouldQueueCrawlLink(
+          link.targetUrl,
+          origin,
+          robots,
+          sitePlatform,
+          scopePath,
+        )
       ) {
         discovered.set(link.targetUrl, childDepth);
       }
@@ -102,7 +113,13 @@ export async function persistCrawledPages(input: {
     if (
       page.redirectUrl &&
       !discovered.has(page.redirectUrl) &&
-      shouldQueueCrawlLink(page.redirectUrl, origin, robots, sitePlatform)
+      shouldQueueCrawlLink(
+        page.redirectUrl,
+        origin,
+        robots,
+        sitePlatform,
+        scopePath,
+      )
     ) {
       discovered.set(page.redirectUrl, pageDepth);
     }

@@ -396,3 +396,95 @@ export async function fetchSerpCompetitors(input: {
     billing: buildTaskBilling(task),
   };
 }
+
+export const domainIntersectionItemSchema = z
+  .object({
+    keyword_data: z
+      .object({
+        keyword: z.string().nullable().optional(),
+        keyword_info: z
+          .object({
+            search_volume: z.number().nullable().optional(),
+            cpc: z.number().nullable().optional(),
+            competition_level: z.string().nullable().optional(),
+          })
+          .passthrough()
+          .nullable()
+          .optional(),
+        keyword_properties: z
+          .object({
+            keyword_difficulty: z.number().nullable().optional(),
+          })
+          .passthrough()
+          .nullable()
+          .optional(),
+        search_intent_info: z
+          .object({
+            main_intent: z.string().nullable().optional(),
+          })
+          .passthrough()
+          .nullable()
+          .optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    first_domain_serp_element: z
+      .object({
+        rank_absolute: z.number().nullable().optional(),
+        url: z.string().nullable().optional(),
+        etv: z.number().nullable().optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    second_domain_serp_element: z
+      .object({
+        rank_absolute: z.number().nullable().optional(),
+        url: z.string().nullable().optional(),
+        etv: z.number().nullable().optional(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+  })
+  .passthrough();
+
+export type DomainIntersectionItem = z.infer<
+  typeof domainIntersectionItemSchema
+>;
+
+export async function fetchDomainIntersection(input: {
+  target1: string;
+  target2: string;
+  locationCode: number;
+  languageCode: string;
+  intersections: boolean;
+  limit: number;
+  offset?: number;
+}): Promise<DataforseoApiResponse<DomainIntersectionItem[]>> {
+  const response = await dataforseoPost<
+    DataforseoItemsTask<DomainIntersectionItem>
+  >("/v3/dataforseo_labs/google/domain_intersection/live", [
+    {
+      target1: input.target1,
+      target2: input.target2,
+      location_code: input.locationCode,
+      language_code: input.languageCode,
+      intersections: input.intersections,
+      item_types: ["organic"],
+      limit: input.limit,
+      offset: input.offset ?? 0,
+      order_by: ["keyword_data.keyword_info.search_volume,desc"],
+    },
+  ]);
+  const task = assertOk(response);
+  return {
+    data: parseTaskItems(
+      "domain-intersection-live",
+      task,
+      domainIntersectionItemSchema,
+    ),
+    billing: buildTaskBilling(task),
+  };
+}

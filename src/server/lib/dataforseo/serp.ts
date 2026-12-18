@@ -592,17 +592,26 @@ export async function fetchGoogleJobs(params: {
   languageCode: string;
   depth?: number;
   employmentType?: string[];
-}): Promise<GoogleJobsItem[]> {
+  locationName?: string;
+  radiusKm?: number;
+}): Promise<DataforseoApiResponse<GoogleJobsItem[]>> {
   const depth = Math.min(
-    Math.max(1, params.depth ?? 10),
+    Math.max(10, params.depth ?? 10),
     GOOGLE_JOBS_MAX_DEPTH,
   );
   const body: Record<string, unknown> = {
     keyword: params.keyword,
-    location_code: params.locationCode,
     language_code: params.languageCode,
     depth,
   };
+  if (params.locationName) {
+    body.location_name = params.locationName;
+  } else {
+    body.location_code = params.locationCode;
+  }
+  if (params.radiusKm) {
+    body.location_radius = params.radiusKm;
+  }
   if (params.employmentType?.length) {
     body.employment_type = params.employmentType;
   }
@@ -610,15 +619,9 @@ export async function fetchGoogleJobs(params: {
     "/v3/serp/google/jobs/live/advanced",
     [body],
   );
-  const task = response?.tasks?.[0];
-  if (!response || response.status_code !== 20000 || !task) {
-    throw failedResponseError(response, "DataForSEO Google Jobs request failed");
-  }
-  if (task.status_code !== 20000) {
-    if (isNoResultsTask(task)) return [];
-    throw new Error(
-      task.status_message || `DataForSEO task failed (${task.status_code})`,
-    );
-  }
-  return task.result?.[0]?.items ?? [];
+  const task = assertOk(response, { treatNoResultsAsEmpty: true });
+  return {
+    data: task.result?.[0]?.items ?? [],
+    billing: buildTaskBilling(task),
+  };
 }

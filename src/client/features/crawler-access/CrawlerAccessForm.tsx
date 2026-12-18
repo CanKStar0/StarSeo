@@ -24,7 +24,7 @@ export function CrawlerAccessSetupHint() {
       <>
         An admin sets <code>CRAWLER_ACCESS_SECRET</code> with{" "}
         <code>
-          pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo
+          pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app starseo
         </code>
         .
       </>

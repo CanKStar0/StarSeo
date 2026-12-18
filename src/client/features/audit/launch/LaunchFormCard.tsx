@@ -160,6 +160,26 @@ function LaunchOptions({
           </>
         ) : null}
       </FieldDescription>
+
+      <div className="pt-3 border-t border-border space-y-1.5">
+        <FieldLabel htmlFor="audit-scope-path">
+          Subfolder scope (optional)
+        </FieldLabel>
+        <launchForm.Field name="scopePath">
+          {(field) => (
+            <Input
+              id="audit-scope-path"
+              placeholder="/blog or /en/docs"
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+          )}
+        </launchForm.Field>
+        <FieldDescription>
+          Leave empty to crawl the entire site, or enter a path prefix to audit
+          only that subfolder.
+        </FieldDescription>
+      </div>
     </Field>
   );
 }

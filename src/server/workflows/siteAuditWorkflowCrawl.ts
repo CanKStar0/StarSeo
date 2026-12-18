@@ -73,6 +73,7 @@ type CrawlPhaseParams = {
   seededCount: number;
   renderJavaScript?: boolean;
   sitePlatform?: AuditConfig["sitePlatform"];
+  scopePath?: string | null;
   /**
    * Rendering totals across chunks. Mutated as each chunk step returns, so a
    * failed audit can still settle what its completed chunks rendered.
@@ -307,6 +308,7 @@ async function runCrawlChunk(
           origin,
           robots,
           sitePlatform: input.sitePlatform,
+          scopePath: input.scopePath,
           scratchpad,
           pages,
           depthByUrl,
