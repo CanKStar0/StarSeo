@@ -29,6 +29,57 @@ export function DashboardLinkActivity({
     staleTime: 86400_000,
     retry: false,
   });
+  if (query.isError && !query.data) {
+    return (
+      <CardShell
+        title="New backlinks"
+        icon={<Link2 className="size-5" />}
+        action={
+          <Link
+            to="/p/$projectId"
+            params={{ projectId }}
+            search={{ tab: "backlinks" }}
+            className={moreDetailsClass}
+            aria-label="View all new backlinks"
+          >
+            View all
+          </Link>
+        }
+      >
+        <EmptyState
+          variant="plain"
+          icon={Link2}
+          title="New backlinks unavailable"
+          description="Could not load recent backlink data right now."
+          action={
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={() => void query.refetch()}
+                disabled={query.isFetching}
+              >
+                Try again
+              </Button>
+              <Button
+                variant="ghost"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/p/$projectId"
+                    params={{ projectId }}
+                    search={{ tab: "backlinks" }}
+                  />
+                }
+              >
+                View backlinks
+              </Button>
+            </div>
+          }
+        />
+      </CardShell>
+    );
+  }
+
   return (
     <QueryState query={query} errorFallback="Could not load new links">
       {(data) => (
