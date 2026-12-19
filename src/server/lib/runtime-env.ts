@@ -42,7 +42,10 @@ export async function getRequiredEnvValue(name: string): Promise<string> {
 }
 
 export async function isHostedServerAuthMode(): Promise<boolean> {
-  return isHostedAuthMode(await getOptionalEnvValue("AUTH_MODE"));
+  return (
+    isHostedAuthMode(await getOptionalEnvValue("AUTH_MODE")) &&
+    Boolean(await getOptionalEnvValue("AUTUMN_SECRET_KEY"))
+  );
 }
 
 export async function isEveryAppServerAuthMode(): Promise<boolean> {
