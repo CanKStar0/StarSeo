@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Link2, Settings } from "lucide-react";
+import { FolderKanban, Link2, Settings } from "lucide-react";
+import { DashboardKpiStrip } from "./DashboardKpiStrip";
 import { EmptyState } from "@/client/components/EmptyState";
 import { Button } from "@/client/components/ui/button";
 import {
@@ -99,22 +100,36 @@ export function DashboardPage({
       <div className="mx-auto flex max-w-7xl flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold">
-              {activation.domain || "Dashboard"}
+            <h1 className="text-balance text-2xl font-semibold">
+              {activation.domain
+                ? `SEO Dashboard: ${activation.domain}`
+                : "SEO Dashboard"}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Search visibility, links and site health in one place.
             </p>
           </div>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link to="/p/$projectId/settings" params={{ projectId }} />}
-          >
-            <Settings />
-            Project settings
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link to="/projects" />}
+            >
+              <FolderKanban />
+              All projects
+            </Button>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link to="/p/$projectId/settings" params={{ projectId }} />}
+            >
+              <Settings />
+              Project settings
+            </Button>
+          </div>
         </div>
+
+        <DashboardKpiStrip projectId={projectId} />
 
         {/* The agent cards are separate from the checklist's agent step:
             skipping the step leaves the cards, and dismissing the cards leaves

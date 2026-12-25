@@ -6,6 +6,7 @@ import {
   ChartLine,
   ClipboardCheck,
   FileText,
+  FolderKanban,
   GitCompareArrows,
   Globe,
   LayoutDashboard,
@@ -114,11 +115,17 @@ const briefingsNavItem = linkOptions({
   icon: Bell,
 });
 
+const projectsNavItem = linkOptions({
+  to: "/projects" as const,
+  label: "Projects",
+  icon: FolderKanban,
+});
+
 // Shown only when no project is selected; with a project, Agent setup lives in
 // the "AI Tools" group below.
 export const connectNavGroup = {
   label: "Overview",
-  items: [briefingsNavItem, aiNavItem],
+  items: [projectsNavItem, briefingsNavItem, aiNavItem],
 };
 
 function getProjectNavItems(projectId: string) {
@@ -141,7 +148,7 @@ export function getProjectNavGroups(projectId: string) {
   return [
     {
       label: "Overview",
-      items: [byPath("/p/$projectId"), briefingsNavItem],
+      items: [projectsNavItem, byPath("/p/$projectId"), briefingsNavItem],
     },
     {
       label: "Research",

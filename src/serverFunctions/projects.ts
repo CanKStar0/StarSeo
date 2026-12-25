@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireOrgPermission } from "@/server/auth/org-gate";
 import { ProjectService } from "@/server/features/projects/services/ProjectService";
+import { listProjectsOverview } from "@/server/features/projects/services/projectsOverview";
 import { captureMetaSetupStep, MetaSetupEvent } from "@/server/referrals/meta";
 import {
   requireAuthenticatedContext,
@@ -24,6 +25,12 @@ export const getProjects = createServerFn({ method: "POST" })
   .middleware(requireAuthenticatedContext)
   .handler(async ({ context }) =>
     ProjectService.listProjectsEnsuringOne(context.organizationId),
+  );
+
+export const getProjectsOverview = createServerFn({ method: "POST" })
+  .middleware(requireAuthenticatedContext)
+  .handler(async ({ context }) =>
+    listProjectsOverview(context.organizationId),
   );
 
 export const createProject = createServerFn({ method: "POST" })

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
-import { Link, useLocation } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   LegacyDockerBanner,
@@ -16,8 +16,8 @@ import { dataforseoHelpLinkOptions } from "@/client/navigation/items";
 import {
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/client/components/ui/sidebar";
+import { GlobalSearchBar } from "@/client/layout/GlobalSearchBar";
 
 export function AuthenticatedAppLayout({
   children,
@@ -112,8 +112,8 @@ export function AuthenticatedAppLayout({
         projectPending={sidebarProjectPending}
         ready={ready}
       />
-      <SidebarInset className="min-h-0 overflow-hidden md:!m-0 md:!mt-2 md:!rounded-none md:!rounded-tl-lg md:border-l md:border-t md:border-sidebar-border md:!shadow-none">
-        <MobileTopBar />
+      <SidebarInset className="min-h-0 overflow-hidden md:!m-0 md:!rounded-none md:border-l md:border-sidebar-border md:!shadow-none">
+        <GlobalSearchBar projectId={sidebarProjectId} />
         <SeoApiStatusBanners
           shouldShowSeoApiWarning={shouldShowSeoApiWarning}
           seoApiKeyStatusError={seoApiKeyStatusError}
@@ -136,16 +136,5 @@ export function AuthenticatedAppLayout({
         />
       ) : null}
     </SidebarProvider>
-  );
-}
-
-function MobileTopBar() {
-  return (
-    <div className="flex shrink-0 items-center gap-1 border-b border-border bg-card px-2 py-1.5 md:hidden">
-      <SidebarTrigger aria-label="Toggle sidebar" />
-      <Link to="/" className="ml-1 font-semibold text-foreground">
-        StarSeo
-      </Link>
-    </div>
   );
 }
